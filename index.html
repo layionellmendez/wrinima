@@ -1,284 +1,477 @@
 <!DOCTYPE html>
 <html lang="es-CR">
 <head>
+    <meta charset="UTF-8">
     <title>Wrinima</title>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
-    <meta name="theme-color" content="#4C495E">
+    <meta name="theme-color" content="#4C495E" id="themeColor">
     <meta name="description" content="Escritura minimalista sin distracciones.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="favicon.ico" id="favicon">
     <style>
-        /* Estilos de las variables CSS */
         :root {
-            --p: #4C495E; /* Color primario */
-            --s: #FEFCFF; /* Color secundario */
-            --a: #726f78; /* Color de acento */
+            --bg: #4C495E;
+            --fg: #FEFCFF;
+            --accent: #726f78;
+            --accent-fg: #FFFFFF;
+            --border: rgba(255, 255, 255, 0.15);
+            --placeholder: #979797;
+            --font: 'Times New Roman', Times, serif;
         }
 
-        /* Estilos generales */
+        [data-theme="light"] {
+            --bg: #FAFAFA; --fg: #2A2A2A; --accent: #E8E8EC;
+            --accent-fg: #2A2A2A; --border: rgba(0, 0, 0, 0.12); --placeholder: #999;
+        }
+        [data-theme="sepia"] {
+            --bg: #F4ECD8; --fg: #5B4636; --accent: #E0D5BE;
+            --accent-fg: #5B4636; --border: rgba(91, 70, 54, 0.15); --placeholder: #A89880;
+        }
+        [data-theme="rose"] {
+            --bg: #FCE4EC; --fg: #4A2C35; --accent: #F8BBD0;
+            --accent-fg: #4A2C35; --border: rgba(74, 44, 53, 0.12); --placeholder: #B08894;
+        }
+        [data-theme="ocean"] {
+            --bg: #1B3A4B; --fg: #E8F4F8; --accent: #2E5A6B;
+            --accent-fg: #E8F4F8; --border: rgba(232, 244, 248, 0.15); --placeholder: #7FA5B5;
+        }
+        [data-theme="forest"] {
+            --bg: #2C4A34; --fg: #E8F0E8; --accent: #4A6B52;
+            --accent-fg: #E8F0E8; --border: rgba(232, 240, 232, 0.15); --placeholder: #8FA896;
+        }
+        [data-theme="dark"] {
+            --bg: #1A1A1A; --fg: #E8E8E8; --accent: #2D2D2D;
+            --accent-fg: #E8E8E8; --border: rgba(255, 255, 255, 0.12); --placeholder: #666;
+        }
+        [data-theme="black"] {
+            --bg: #000000; --fg: #CCCCCC; --accent: #1A1A1A;
+            --accent-fg: #CCCCCC; --border: rgba(255, 255, 255, 0.1); --placeholder: #555;
+        }
+
         html, body {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg);
+            transition: background-color 0.3s ease;
+        }
+
+        body {
+            padding-top: 56px;
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            background-color: var(--p);
+            color: var(--fg);
         }
 
         textarea {
-            font-family: 'Times New Roman', serif;
+            font-family: var(--font);
             font-size: 18px;
-            min-height: calc(100% - 36px);
-            overflow: auto;
+            line-height: 1.7;
+            min-height: calc(100vh - 56px);
             width: 100%;
-            max-width: 680px;
+            max-width: 720px;
             box-sizing: border-box;
-            padding: 1.25rem 1rem;
+            padding: 1.5rem 1.25rem;
             resize: none;
             border: none;
-            margin: 36px auto 0;
+            margin: 0 auto;
             display: block;
-            background-color: var(--p);
-            color: var(--s);
+            background-color: transparent;
+            color: var(--fg);
+            overflow: hidden;
+            transition: color 0.3s ease;
         }
-        
-        ::placeholder {
-            color: #979797; /* Color del placeholder */
-        }
-        textarea:focus {
-            outline: none;
-        }
+        textarea:focus { outline: none; }
+        ::placeholder { color: var(--placeholder); }
 
-        /* Estilos de la cabecera */
         header {
-            background-color: var(--p);
-            padding: 10px;
+            background-color: var(--bg);
+            height: 56px;
+            padding: 0 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1;
-            border-bottom: 1px solid var(--s);
+            top: 0; left: 0; right: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         .h {
-            font-family: 'Times New Roman', serif;
-            font-size: 18px;
-            color: var(--s);
-            margin-left: 10px;
+            font-family: var(--font);
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--fg);
+            margin-left: 8px;
         }
 
         .o {
-            background-color: var(--a);
-            color: white;
-            margin-right: 10px;
-            border-radius: 4px;
+            background-color: var(--accent);
+            color: var(--accent-fg);
+            margin-right: 4px;
+            padding: 6px 14px;
+            border-radius: 6px;
             border: none;
             cursor: pointer;
-            font-family: 'Times New Roman', serif;
+            font-family: var(--font);
+            font-size: 18px;
+            line-height: 1;
+            letter-spacing: 1px;
+            transition: opacity 0.2s ease;
         }
+        .o:hover { opacity: 0.85; }
 
-        /* Estilos del cuadro de diálogo de opciones */
+        /* Modal */
         .od {
             position: fixed;
-            top: 0;
-            right: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
             display: none;
             align-items: center;
             justify-content: center;
-            z-index: 2;
+            z-index: 100;
+            padding: 16px;
+            box-sizing: border-box;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
         }
-
-        .od.v {
-            display: flex;
-        }
+        .od.v { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .odc {
-            background-color: var(--p);
-            padding: 20px;
-            border-radius: 4px;
-            text-align: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-            max-width: 320px;
-            font-family: 'Times New Roman', serif;
-            color: var(--s);
+            background-color: var(--bg);
+            color: var(--fg);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            max-width: 380px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            font-family: var(--font);
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
         }
 
-        .odc h2 {
-            margin-top: 0;
-        }
-
-        .odc p {
-            margin-bottom: 1em;
-        }
-
-        .odc b {
-            background-color: var(--a);
-            color: white;
-            padding: 5px 10px;
-            border-radius: 4px;
-            border: none;
-            cursor: pointer;
-            font-family: 'Times New Roman', serif;
-            margin-top: 10px;
-        }
-
-        .odc b:first-child {
-            margin-top: 0;
-        }
+        .odc h2 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+        .subtitle { margin: 0 0 16px; opacity: 0.75; font-size: 14px; }
 
         .odc hr {
             border: none;
-            border-top: 1px solid var(--s);
-            margin: 20px 0;
+            border-top: 1px solid var(--border);
+            margin: 16px 0;
         }
 
-        /* Estilos específicos para dispositivos móviles */
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            background-color: var(--accent);
+            color: var(--accent-fg);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 14px;
+            transition: opacity 0.2s ease, transform 0.15s ease;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn:active { transform: scale(0.98); }
+
+        .themes {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .theme-swatch {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-swatch:hover { transform: scale(1.06); }
+        .theme-swatch.active {
+            border-color: var(--fg);
+            box-shadow: 0 0 0 2px var(--bg);
+        }
+        .theme-swatch.active::after {
+            content: '✓';
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .theme-swatch[data-t="purple"] { background: #4C495E; }
+        .theme-swatch[data-t="light"]  { background: #FAFAFA; border: 1px solid #DDD; }
+        .theme-swatch[data-t="sepia"]  { background: #F4ECD8; }
+        .theme-swatch[data-t="rose"]   { background: #FCE4EC; }
+        .theme-swatch[data-t="ocean"]  { background: #1B3A4B; }
+        .theme-swatch[data-t="forest"] { background: #2C4A34; }
+        .theme-swatch[data-t="dark"]   { background: #1A1A1A; }
+        .theme-swatch[data-t="black"]  { background: #000000; }
+
+        .font-select {
+            width: 100%;
+            background-color: var(--accent);
+            color: var(--accent-fg);
+            border: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            outline: none;
+        }
+        .font-select option { background-color: var(--bg); color: var(--fg); }
+
+        .license-text { font-size: 12px; opacity: 0.7; line-height: 1.5; margin: 0; }
+
         @media (max-width: 480px) {
-            header button {
-                font-size: 12px;
-            }
+            .h { font-size: 17px; }
+            .o { font-size: 16px; padding: 6px 10px; }
+            .odc { padding: 20px; }
+            .btns { flex-direction: column; }
+            .btn { min-width: 0; }
         }
     </style>
+    <script>
+        // Evita parpadeo aplicando el tema/fuente guardados antes de pintar
+        (function () {
+            const th = localStorage.getItem('WRINIMA-THEME');
+            if (th) document.documentElement.dataset.theme = th;
+            const fo = localStorage.getItem('WRINIMA-FONT');
+            if (fo) document.documentElement.style.setProperty('--font', fo);
+        })();
+    </script>
 </head>
 <body>
     <header>
         <div class="h">Wrinima</div>
-        <button class="o" id="ob">...</button>
+        <button class="o" id="ob" aria-label="Opciones">···</button>
     </header>
 
-    <textarea id="ta" autofocus spellcheck="true" placeholder="¡Escribe! Tus textos se guardarán automáticamente."></textarea>
+    <textarea id="ta" autofocus spellcheck="true"
+        placeholder="¡Escribe! Tus textos se guardarán automáticamente."></textarea>
 
-    <div class="od" id="od">
+    <div class="od" id="od" role="dialog" aria-modal="true" aria-label="Opciones">
         <div class="odc">
             <h2>Wrinima</h2>
-            <p>Escritura minimalista sin distracciones.</p>
+            <p class="subtitle">Escritura minimalista sin distracciones.</p>
+
+            <div class="btns">
+                <button class="btn" id="db">⬇ Descargar TXT</button>
+                <button class="btn" id="lb">⬆ Cargar TXT</button>
+            </div>
+            <div class="btns" style="margin-top: 8px;">
+                <button class="btn" id="fb">⛶ Pantalla completa</button>
+            </div>
+
             <hr>
-            <b id="db">Descargar TXT</b>
-            <b id="fb">+</b>
+
+            <div class="section-title">Color de fondo</div>
+            <div class="themes" id="themes">
+                <div class="theme-swatch active" data-t="purple" title="Púrpura"></div>
+                <div class="theme-swatch" data-t="light" title="Claro"></div>
+                <div class="theme-swatch" data-t="sepia" title="Sepia"></div>
+                <div class="theme-swatch" data-t="rose" title="Rosa"></div>
+                <div class="theme-swatch" data-t="ocean" title="Océano"></div>
+                <div class="theme-swatch" data-t="forest" title="Bosque"></div>
+                <div class="theme-swatch" data-t="dark" title="Oscuro"></div>
+                <div class="theme-swatch" data-t="black" title="Negro"></div>
+            </div>
+
             <hr>
-            <h2>Licencia</h2>
-            <p>Wrinima © 2023 por Layionell Stwart Méndez Jiménez está licenciado bajo CC BY-NC-ND 4.0</p>
-            <b id="cb">Cerrar</b>
+
+            <div class="section-title">Tipografía</div>
+            <select class="font-select" id="fontSelect">
+                <option value="'Times New Roman', Times, serif">Times New Roman</option>
+                <option value="Georgia, serif">Georgia</option>
+                <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino</option>
+                <option value="Garamond, Georgia, serif">Garamond</option>
+                <option value="Arial, Helvetica, sans-serif">Arial</option>
+                <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                <option value="'Helvetica Neue', Helvetica, sans-serif">Helvetica</option>
+                <option value="'Courier New', Courier, monospace">Courier New</option>
+                <option value="Consolas, Monaco, monospace">Consolas</option>
+            </select>
+
+            <hr>
+
+            <div class="section-title">Licencia</div>
+            <p class="license-text">Wrinima © 2023 por Layionell Stwart Méndez Jiménez está licenciado bajo CC BY-NC-ND 4.0</p>
+
+            <div class="btns" style="margin-top: 20px;">
+                <button class="btn" id="cb">Cerrar</button>
+            </div>
         </div>
     </div>
 
     <script>
         'use strict';
 
-        const k = 'NOTE-VALUE'; // Clave para el almacenamiento local
-        const t = document.getElementById('ta'); // Área de texto
-        const o = document.getElementById('ob'); // Botón de opciones
-        const d = document.getElementById('od'); // Cuadro de diálogo de opciones
-        const db = document.getElementById('db'); // Botón de descarga
-        const fb = document.getElementById('fb'); // Botón de pantalla completa
-        const cb = document.getElementById('cb'); // Botón de cerrar cuadro de diálogo
+        const K_TEXT  = 'NOTE-VALUE';
+        const K_THEME = 'WRINIMA-THEME';
+        const K_FONT  = 'WRINIMA-FONT';
 
-        t.addEventListener('input', c); // Evento de cambio en el área de texto
-        o.addEventListener('click', s); // Evento de clic en el botón de opciones
-        cb.addEventListener('click', h); // Evento de clic en el botón de cerrar
-        db.addEventListener('click', dt); // Evento de clic en el botón de descarga
-        fb.addEventListener('click', tf); // Evento de clic en el botón de pantalla completa
+        const t  = document.getElementById('ta');
+        const o  = document.getElementById('ob');
+        const d  = document.getElementById('od');
+        const db = document.getElementById('db');
+        const lb = document.getElementById('lb');
+        const fb = document.getElementById('fb');
+        const cb = document.getElementById('cb');
+        const themesEl  = document.getElementById('themes');
+        const fontSelect = document.getElementById('fontSelect');
+        const themeColor = document.getElementById('themeColor');
 
-        lt(); // Cargar texto almacenado
-        uh(); // Actualizar altura del área de texto
+        const THEME_COLORS = {
+            purple: '#4C495E', light: '#FAFAFA', sepia: '#F4ECD8', rose: '#FCE4EC',
+            ocean: '#1B3A4B', forest: '#2C4A34', dark: '#1A1A1A', black: '#000000'
+        };
 
-        function lt() {
-            t.value = localStorage.getItem(k); // Cargar texto almacenado en el área de texto
+        // ====== Eventos ======
+        t.addEventListener('input', onInput);
+        o.addEventListener('click', openModal);
+        cb.addEventListener('click', closeModal);
+        db.addEventListener('click', downloadTxt);
+        lb.addEventListener('click', loadTxt);
+        fb.addEventListener('click', toggleFullscreen);
+        fontSelect.addEventListener('change', () => applyFont(fontSelect.value));
+
+        themesEl.addEventListener('click', (e) => {
+            const sw = e.target.closest('.theme-swatch');
+            if (sw) applyTheme(sw.dataset.t);
+        });
+
+        d.addEventListener('click', (e) => { if (e.target === d) closeModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && d.classList.contains('v')) closeModal();
+        });
+        window.addEventListener('resize', updateHeight);
+
+        // ====== Inicialización ======
+        loadSavedText();
+        applyTheme(localStorage.getItem(K_THEME) || 'purple', /*skipSave=*/true);
+        applyFont(localStorage.getItem(K_FONT) || "'Times New Roman', Times, serif", true);
+        updateHeight();
+
+        // ====== Texto ======
+        function loadSavedText() {
+            const saved = localStorage.getItem(K_TEXT);
+            if (saved !== null) t.value = saved;
+        }
+        function onInput() { saveText(); updateHeight(); }
+        function saveText() { localStorage.setItem(K_TEXT, t.value); }
+
+        function updateHeight() {
+            t.style.height = 'auto';
+            const h = Math.max(t.scrollHeight, window.innerHeight - 56);
+            t.style.height = h + 'px';
         }
 
-        function c() {
-            st(); // Guardar texto en el almacenamiento local
-            uh(); // Actualizar altura del área de texto
+        // ====== Descargar / Cargar TXT ======
+        function downloadTxt() {
+            const blob = new Blob([t.value], { type: 'text/plain;charset=utf-8' });
+            const url  = URL.createObjectURL(blob);
+            const a    = document.createElement('a');
+            const date = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `wrinima-${date}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
-        function st() {
-            const v = t.value; // Obtener el valor del área de texto
-            localStorage.setItem(k, v); // Guardar el valor en el almacenamiento local
+        function loadTxt() {
+            if (t.value.trim() && !confirm('El texto actual se reemplazará. ¿Continuar?')) return;
+
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.txt,text/plain';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    t.value = ev.target.result;
+                    saveText();
+                    updateHeight();
+                    closeModal();
+                };
+                reader.readAsText(file);
+            };
+            input.click();
         }
 
-        function uh() {
-            t.style.height = '1px'; // Restablecer altura del área de texto
-            t.style.height = `${t.scrollHeight}px`; // Ajustar altura al contenido
+        // ====== Modal ======
+        function openModal()  { d.classList.add('v'); }
+        function closeModal() { d.classList.remove('v'); }
+
+        // ====== Tema ======
+        function applyTheme(name, skipSave) {
+            if (!THEME_COLORS[name]) name = 'purple';
+            document.documentElement.dataset.theme = name;
+            if (!skipSave) localStorage.setItem(K_THEME, name);
+            if (themeColor) themeColor.setAttribute('content', THEME_COLORS[name]);
+            document.querySelectorAll('.theme-swatch').forEach(el => {
+                el.classList.toggle('active', el.dataset.t === name);
+            });
+            requestAnimationFrame(updateHeight);
         }
 
-        function dt() {
-            const v = t.value; // Obtener el valor del área de texto
-            const b = new Blob([v], { type: 'text/plain' }); // Crear un Blob con el contenido de texto
-            const u = URL.createObjectURL(b); // Crear una URL para descargar el Blob
-            const l = document.createElement('a'); // Crear un elemento de enlace
-            const f = 'escrito.txt'; // Nombre del archivo de descarga
-
-            l.href = u; // Establecer la URL de descarga
-            l.download = f; // Establecer el nombre de descarga
-            l.click(); // Simular el clic en el enlace para iniciar la descarga
-
-            URL.revokeObjectURL(u); // Revocar la URL creada
+        // ====== Fuente ======
+        function applyFont(font, skipSave) {
+            document.documentElement.style.setProperty('--font', font);
+            if (!skipSave) localStorage.setItem(K_FONT, font);
+            fontSelect.value = font;
+            requestAnimationFrame(updateHeight);
         }
 
-        function s() {
-            d.classList.add('v'); // Mostrar el cuadro de diálogo de opciones
-        }
-
-        function h() {
-            d.classList.remove('v'); // Ocultar el cuadro de diálogo de opciones
-        }
-
-        function tf() {
+        // ====== Pantalla completa ======
+        function toggleFullscreen() {
+            const e = document.documentElement;
             if (!document.fullscreenElement) {
-                ef(); // Entrar en modo de pantalla completa
+                (e.requestFullscreen || e.webkitRequestFullscreen ||
+                 e.msRequestFullscreen || e.mozRequestFullScreen || (() => {})).call(e);
             } else {
-                xf(); // Salir del modo de pantalla completa
+                (document.exitFullscreen || document.webkitExitFullscreen ||
+                 document.msExitFullscreen || document.mozCancelFullScreen || (() => {})).call(document);
             }
-        }
-
-        function ef() {
-            const e = document.documentElement; // Elemento raíz del documento
-            if (e.requestFullscreen) {
-                e.requestFullscreen(); // Solicitar modo de pantalla completa
-            } else if (e.mozRequestFullScreen) {
-                e.mozRequestFullScreen();
-            } else if (e.webkitRequestFullscreen) {
-                e.webkitRequestFullscreen();
-            } else if (e.msRequestFullscreen) {
-                e.msRequestFullscreen();
-            }
-            fb.textContent = '-'; // Actualizar texto del botón
-        }
-
-        function xf() {
-            if (document.exitFullscreen) {
-                document.exitFullscreen(); // Salir del modo de pantalla completa
-            } else if (document.mozCancelFullScreen) {
-                document.mozCancelFullScreen();
-            } else if (document.webkitExitFullscreen) {
-                document.webkitExitFullscreen();
-            } else if (document.msExitFullscreen) {
-                document.msExitFullscreen();
-            }
-            fb.textContent = '+'; // Actualizar texto del botón
         }
     </script>
 
     <script>
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function() {
-                navigator.serviceWorker.register('service-worker.js').then(function(registration) {
-                    console.log('Service Worker registrado con éxito:', registration.scope);
-                }, function(error) {
-                    console.log('Error al registrar el Service Worker:', error);
-                });
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(r => console.log('Service Worker registrado:', r.scope))
+                    .catch(err => console.log('Error SW:', err));
             });
         }
     </script>
-
 </body>
 </html>
