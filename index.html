@@ -11,7 +11,19 @@
     <meta name="description" content="Escritura minimalista sin distracciones.">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="favicon.ico" id="favicon">
+    <script>
+        // Aplica tema/fuente/tamaño guardados antes del primer pintado (sin parpadeo)
+        (function () {
+            const th = localStorage.getItem('WRINIMA-THEME');
+            if (th) document.documentElement.dataset.theme = th;
+            const fo = localStorage.getItem('WRINIMA-FONT');
+            if (fo) document.documentElement.style.setProperty('--font', fo);
+            const fs = localStorage.getItem('WRINIMA-FONTSIZE');
+            if (fs) document.documentElement.style.setProperty('--font-size', fs + 'px');
+        })();
+    </script>
     <style>
+        /* ===== Tema (variables) ===== */
         :root {
             --bg: #4C495E;
             --fg: #FEFCFF;
@@ -20,52 +32,33 @@
             --border: rgba(255, 255, 255, 0.15);
             --placeholder: #979797;
             --font: 'Times New Roman', Times, serif;
+            --font-size: 18px;
         }
+        [data-theme="light"]  { --bg: #FAFAFA; --fg: #2A2A2A; --accent: #E8E8EC; --accent-fg: #2A2A2A; --border: rgba(0,0,0,0.12); --placeholder: #999; }
+        [data-theme="sepia"]  { --bg: #F4ECD8; --fg: #5B4636; --accent: #E0D5BE; --accent-fg: #5B4636; --border: rgba(91,70,54,0.15); --placeholder: #A89880; }
+        [data-theme="rose"]   { --bg: #FCE4EC; --fg: #4A2C35; --accent: #F8BBD0; --accent-fg: #4A2C35; --border: rgba(74,44,53,0.12); --placeholder: #B08894; }
+        [data-theme="ocean"]  { --bg: #1B3A4B; --fg: #E8F4F8; --accent: #2E5A6B; --accent-fg: #E8F4F8; --border: rgba(232,244,248,0.15); --placeholder: #7FA5B5; }
+        [data-theme="forest"] { --bg: #2C4A34; --fg: #E8F0E8; --accent: #4A6B52; --accent-fg: #E8F0E8; --border: rgba(232,240,232,0.15); --placeholder: #8FA896; }
+        [data-theme="dark"]   { --bg: #1A1A1A; --fg: #E8E8E8; --accent: #2D2D2D; --accent-fg: #E8E8E8; --border: rgba(255,255,255,0.12); --placeholder: #666; }
+        [data-theme="black"]  { --bg: #000000; --fg: #CCCCCC; --accent: #1A1A1A; --accent-fg: #CCCCCC; --border: rgba(255,255,255,0.1); --placeholder: #555; }
 
-        [data-theme="light"] {
-            --bg: #FAFAFA; --fg: #2A2A2A; --accent: #E8E8EC;
-            --accent-fg: #2A2A2A; --border: rgba(0, 0, 0, 0.12); --placeholder: #999;
-        }
-        [data-theme="sepia"] {
-            --bg: #F4ECD8; --fg: #5B4636; --accent: #E0D5BE;
-            --accent-fg: #5B4636; --border: rgba(91, 70, 54, 0.15); --placeholder: #A89880;
-        }
-        [data-theme="rose"] {
-            --bg: #FCE4EC; --fg: #4A2C35; --accent: #F8BBD0;
-            --accent-fg: #4A2C35; --border: rgba(74, 44, 53, 0.12); --placeholder: #B08894;
-        }
-        [data-theme="ocean"] {
-            --bg: #1B3A4B; --fg: #E8F4F8; --accent: #2E5A6B;
-            --accent-fg: #E8F4F8; --border: rgba(232, 244, 248, 0.15); --placeholder: #7FA5B5;
-        }
-        [data-theme="forest"] {
-            --bg: #2C4A34; --fg: #E8F0E8; --accent: #4A6B52;
-            --accent-fg: #E8F0E8; --border: rgba(232, 240, 232, 0.15); --placeholder: #8FA896;
-        }
-        [data-theme="dark"] {
-            --bg: #1A1A1A; --fg: #E8E8E8; --accent: #2D2D2D;
-            --accent-fg: #E8E8E8; --border: rgba(255, 255, 255, 0.12); --placeholder: #666;
-        }
-        [data-theme="black"] {
-            --bg: #000000; --fg: #CCCCCC; --accent: #1A1A1A;
-            --accent-fg: #CCCCCC; --border: rgba(255, 255, 255, 0.1); --placeholder: #555;
-        }
-
+        /* ===== Base ===== */
         html, body {
             margin: 0; padding: 0; height: 100%;
-            background-color: var(--bg);
+            background: var(--bg);
             transition: background-color 0.3s ease;
         }
-
         body {
             padding-top: 56px;
             box-sizing: border-box;
             color: var(--fg);
         }
+        body.focus-mode { padding-top: 0; }
 
+        /* ===== Textarea (protagonista) ===== */
         textarea {
             font-family: var(--font);
-            font-size: 18px;
+            font-size: var(--font-size);
             line-height: 1.7;
             min-height: calc(100vh - 56px);
             width: 100%;
@@ -76,16 +69,18 @@
             border: none;
             margin: 0 auto;
             display: block;
-            background-color: transparent;
+            background: transparent;
             color: var(--fg);
             overflow: hidden;
             transition: color 0.3s ease;
         }
+        body.focus-mode textarea { min-height: 100vh; padding-top: 2rem; }
         textarea:focus { outline: none; }
         ::placeholder { color: var(--placeholder); }
 
+        /* ===== Cabecera ===== */
         header {
-            background-color: var(--bg);
+            background: var(--bg);
             height: 56px;
             padding: 0 12px;
             display: flex;
@@ -96,8 +91,9 @@
             z-index: 10;
             border-bottom: 1px solid var(--border);
             box-sizing: border-box;
-            transition: background-color 0.3s ease, border-color 0.3s ease;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
+        body.focus-mode header { display: none; }
 
         .h {
             font-family: var(--font);
@@ -107,24 +103,50 @@
             color: var(--fg);
             margin-left: 8px;
         }
-
+        .hud { display: flex; align-items: center; gap: 10px; }
+        .wc {
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--fg);
+            opacity: 0.75;
+            white-space: nowrap;
+            transition: opacity 0.2s;
+        }
         .o {
-            background-color: var(--accent);
+            background: var(--accent);
             color: var(--accent-fg);
-            margin-right: 4px;
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 6px;
             border: none;
             cursor: pointer;
             font-family: var(--font);
-            font-size: 18px;
+            font-size: 16px;
             line-height: 1;
             letter-spacing: 1px;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.2s;
         }
         .o:hover { opacity: 0.85; }
 
-        /* Modal */
+        /* ===== Hint de modo enfoque ===== */
+        .focus-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--accent-fg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: var(--font);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 200;
+        }
+        .focus-hint.show { opacity: 1; }
+
+        /* ===== Modal ===== */
         .od {
             position: fixed;
             inset: 0;
@@ -138,77 +160,73 @@
             backdrop-filter: blur(2px);
             -webkit-backdrop-filter: blur(2px);
         }
-        .od.v { display: flex; animation: fadeIn 0.2s ease; }
+        .od.v { display: flex; animation: fadeIn 0.2s; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         .odc {
-            background-color: var(--bg);
+            background: var(--bg);
             color: var(--fg);
-            padding: 24px;
+            padding: 22px;
             border-radius: 12px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-            max-width: 380px;
+            max-width: 420px;
             width: 100%;
             max-height: 90vh;
             overflow-y: auto;
             font-family: var(--font);
             box-sizing: border-box;
             border: 1px solid var(--border);
-            animation: slideUp 0.25s ease;
+            animation: slideUp 0.25s;
         }
         @keyframes slideUp {
             from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            to   { transform: translateY(0);   opacity: 1; }
         }
-
         .odc h2 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
-        .subtitle { margin: 0 0 16px; opacity: 0.75; font-size: 14px; }
-
+        .subtitle { margin: 0 0 10px; opacity: 0.75; font-size: 13px; }
         .odc hr {
             border: none;
             border-top: 1px solid var(--border);
-            margin: 16px 0;
+            margin: 14px 0;
         }
-
         .section-title {
             font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 1.2px;
             opacity: 0.6;
-            margin-bottom: 10px;
+            margin: 0 0 8px;
             font-weight: 600;
         }
 
         .btns { display: flex; gap: 8px; flex-wrap: wrap; }
-
         .btn {
             flex: 1;
-            min-width: 120px;
-            background-color: var(--accent);
+            min-width: 80px;
+            background: var(--accent);
             color: var(--accent-fg);
-            padding: 10px 14px;
+            padding: 9px 12px;
             border-radius: 8px;
             border: none;
             cursor: pointer;
             font-family: var(--font);
-            font-size: 14px;
-            transition: opacity 0.2s ease, transform 0.15s ease;
+            font-size: 13px;
+            transition: opacity 0.2s, transform 0.1s;
         }
         .btn:hover { opacity: 0.85; }
         .btn:active { transform: scale(0.98); }
+        .btn.btn-focus { margin-top: 8px; }
 
         .themes {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
         }
-
         .theme-swatch {
             aspect-ratio: 1;
             border-radius: 8px;
             cursor: pointer;
             border: 2px solid transparent;
-            transition: transform 0.15s ease;
+            transition: transform 0.15s;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -225,7 +243,6 @@
             font-weight: bold;
             text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
         }
-
         .theme-swatch[data-t="purple"] { background: #4C495E; }
         .theme-swatch[data-t="light"]  { background: #FAFAFA; border: 1px solid #DDD; }
         .theme-swatch[data-t="sepia"]  { background: #F4ECD8; }
@@ -235,80 +252,175 @@
         .theme-swatch[data-t="dark"]   { background: #1A1A1A; }
         .theme-swatch[data-t="black"]  { background: #000000; }
 
-        .font-select {
+        .select, .text-input {
             width: 100%;
-            background-color: var(--accent);
+            background: var(--accent);
             color: var(--accent-fg);
             border: none;
             padding: 10px 12px;
             border-radius: 8px;
+            font-family: var(--font);
             font-size: 14px;
-            cursor: pointer;
-            font-family: inherit;
             outline: none;
+            box-sizing: border-box;
         }
-        .font-select option { background-color: var(--bg); color: var(--fg); }
+        .select { cursor: pointer; }
+        .select option { background: var(--bg); color: var(--fg); }
 
-        .license-text { font-size: 12px; opacity: 0.7; line-height: 1.5; margin: 0; }
+        .doc-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .doc-row .select { flex: 1; min-width: 0; }
+        .btn-icon {
+            background: var(--accent);
+            color: var(--accent-fg);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s;
+            font-family: inherit;
+            line-height: 1;
+        }
+        .btn-icon:hover { opacity: 0.85; }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+        .range-row label { min-width: 68px; opacity: 0.85; }
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: var(--fg);
+        }
+        .range-row .val {
+            min-width: 2.2em;
+            text-align: right;
+            opacity: 0.85;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            font-size: 13px;
+        }
+        .stat-row span { opacity: 0.8; }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 4px 0 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--fg);
+            width: 0;
+            transition: width 0.3s;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .checkbox-row input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: var(--fg);
+        }
+
+        .license-text {
+            font-size: 11px;
+            opacity: 0.7;
+            line-height: 1.5;
+            margin: 0;
+        }
 
         @media (max-width: 480px) {
             .h { font-size: 17px; }
-            .o { font-size: 16px; padding: 6px 10px; }
-            .odc { padding: 20px; }
+            .wc-unit { display: none; }
+            .odc { padding: 18px; }
             .btns { flex-direction: column; }
             .btn { min-width: 0; }
         }
     </style>
-    <script>
-        // Evita parpadeo aplicando el tema/fuente guardados antes de pintar
-        (function () {
-            const th = localStorage.getItem('WRINIMA-THEME');
-            if (th) document.documentElement.dataset.theme = th;
-            const fo = localStorage.getItem('WRINIMA-FONT');
-            if (fo) document.documentElement.style.setProperty('--font', fo);
-        })();
-    </script>
 </head>
 <body>
     <header>
         <div class="h">Wrinima</div>
-        <button class="o" id="ob" aria-label="Opciones">···</button>
+        <div class="hud">
+            <span class="wc" id="wc" title="Palabras">0<span class="wc-unit"> palabras</span></span>
+            <button class="o" id="ob" aria-label="Opciones">···</button>
+        </div>
     </header>
 
     <textarea id="ta" autofocus spellcheck="true"
         placeholder="¡Escribe! Tus textos se guardarán automáticamente."></textarea>
 
+    <div class="focus-hint" id="focusHint">Pulsa Esc para salir del modo enfoque</div>
+
     <div class="od" id="od" role="dialog" aria-modal="true" aria-label="Opciones">
         <div class="odc">
             <h2>Wrinima</h2>
             <p class="subtitle">Escritura minimalista sin distracciones.</p>
+            <button class="btn btn-focus" id="focusBtn">⛶ Modo enfoque</button>
 
+            <hr>
+
+            <div class="section-title">Documento</div>
+            <input type="text" id="docTitle" class="text-input" placeholder="Título del documento" style="margin-bottom: 8px;">
+            <div class="doc-row">
+                <select id="docSelect" class="select" aria-label="Seleccionar documento"></select>
+                <button class="btn-icon" id="newDoc" title="Nuevo documento">+</button>
+                <button class="btn-icon" id="delDoc" title="Eliminar documento">×</button>
+            </div>
+
+            <hr>
+
+            <div class="section-title">Archivo</div>
             <div class="btns">
-                <button class="btn" id="db">⬇ Descargar TXT</button>
-                <button class="btn" id="lb">⬆ Cargar TXT</button>
+                <button class="btn" id="dbTxt">⬇ TXT</button>
+                <button class="btn" id="dbMd">⬇ MD</button>
+                <button class="btn" id="dbHtml">⬇ HTML</button>
             </div>
             <div class="btns" style="margin-top: 8px;">
-                <button class="btn" id="fb">⛶ Pantalla completa</button>
+                <button class="btn" id="lb">⬆ Cargar TXT</button>
             </div>
 
             <hr>
 
-            <div class="section-title">Color de fondo</div>
+            <div class="section-title">Apariencia</div>
             <div class="themes" id="themes">
                 <div class="theme-swatch active" data-t="purple" title="Púrpura"></div>
-                <div class="theme-swatch" data-t="light" title="Claro"></div>
-                <div class="theme-swatch" data-t="sepia" title="Sepia"></div>
-                <div class="theme-swatch" data-t="rose" title="Rosa"></div>
-                <div class="theme-swatch" data-t="ocean" title="Océano"></div>
+                <div class="theme-swatch" data-t="light"  title="Claro"></div>
+                <div class="theme-swatch" data-t="sepia"  title="Sepia"></div>
+                <div class="theme-swatch" data-t="rose"   title="Rosa"></div>
+                <div class="theme-swatch" data-t="ocean"  title="Océano"></div>
                 <div class="theme-swatch" data-t="forest" title="Bosque"></div>
-                <div class="theme-swatch" data-t="dark" title="Oscuro"></div>
-                <div class="theme-swatch" data-t="black" title="Negro"></div>
+                <div class="theme-swatch" data-t="dark"   title="Oscuro"></div>
+                <div class="theme-swatch" data-t="black"  title="Negro"></div>
             </div>
 
-            <hr>
-
-            <div class="section-title">Tipografía</div>
-            <select class="font-select" id="fontSelect">
+            <select class="select" id="fontSelect" style="margin-top: 12px;">
                 <option value="'Times New Roman', Times, serif">Times New Roman</option>
                 <option value="Georgia, serif">Georgia</option>
                 <option value="'Palatino Linotype', 'Book Antiqua', Palatino, serif">Palatino</option>
@@ -320,12 +432,39 @@
                 <option value="Consolas, Monaco, monospace">Consolas</option>
             </select>
 
+            <div class="range-row">
+                <label>Tamaño</label>
+                <input type="range" id="fontSizeRange" min="12" max="32" value="18">
+                <span class="val" id="fontSizeVal">18</span>
+            </div>
+
             <hr>
 
-            <div class="section-title">Licencia</div>
+            <div class="section-title">Escritura</div>
+            <div class="stat-row">
+                <span>Palabras hoy</span>
+                <strong id="todayWords">0</strong>
+            </div>
+            <div class="stat-row">
+                <span>Esta sesión</span>
+                <strong id="sessionInfo">0 palabras · 0 min</strong>
+            </div>
+            <div class="range-row" style="margin-top: 8px;">
+                <label>Meta diaria</label>
+                <input type="number" id="dailyGoal" class="text-input" style="max-width: 100px;" min="0" step="50" placeholder="0">
+                <span class="val" style="opacity: 0.7; font-size: 12px;">palabras</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="goalProgress"></div></div>
+            <label class="checkbox-row">
+                <input type="checkbox" id="soundToggle">
+                <span>Sonido de máquina de escribir</span>
+            </label>
+
+            <hr>
+
             <p class="license-text">Wrinima © 2023 por Layionell Stwart Méndez Jiménez está licenciado bajo CC BY-NC-ND 4.0</p>
 
-            <div class="btns" style="margin-top: 20px;">
+            <div class="btns" style="margin-top: 14px;">
                 <button class="btn" id="cb">Cerrar</button>
             </div>
         </div>
@@ -334,81 +473,354 @@
     <script>
         'use strict';
 
-        const K_TEXT  = 'NOTE-VALUE';
-        const K_THEME = 'WRINIMA-THEME';
-        const K_FONT  = 'WRINIMA-FONT';
-
-        const t  = document.getElementById('ta');
-        const o  = document.getElementById('ob');
-        const d  = document.getElementById('od');
-        const db = document.getElementById('db');
-        const lb = document.getElementById('lb');
-        const fb = document.getElementById('fb');
-        const cb = document.getElementById('cb');
-        const themesEl  = document.getElementById('themes');
-        const fontSelect = document.getElementById('fontSelect');
-        const themeColor = document.getElementById('themeColor');
+        /* ===== Claves ===== */
+        const K_DOCS     = 'WRINIMA-DOCS';
+        const K_ACTIVE   = 'WRINIMA-ACTIVE';
+        const K_THEME    = 'WRINIMA-THEME';
+        const K_FONT     = 'WRINIMA-FONT';
+        const K_FONTSIZE = 'WRINIMA-FONTSIZE';
+        const K_GOAL     = 'WRINIMA-GOAL';
+        const K_SOUND    = 'WRINIMA-SOUND';
+        const K_DAILY    = 'WRINIMA-DAILY';
+        const K_OLD      = 'NOTE-VALUE'; // migración desde v1
 
         const THEME_COLORS = {
             purple: '#4C495E', light: '#FAFAFA', sepia: '#F4ECD8', rose: '#FCE4EC',
             ocean: '#1B3A4B', forest: '#2C4A34', dark: '#1A1A1A', black: '#000000'
         };
 
-        // ====== Eventos ======
-        t.addEventListener('input', onInput);
-        o.addEventListener('click', openModal);
-        cb.addEventListener('click', closeModal);
-        db.addEventListener('click', downloadTxt);
-        lb.addEventListener('click', loadTxt);
-        fb.addEventListener('click', toggleFullscreen);
-        fontSelect.addEventListener('change', () => applyFont(fontSelect.value));
+        /* ===== DOM ===== */
+        const t            = document.getElementById('ta');
+        const wcEl         = document.getElementById('wc');
+        const ob           = document.getElementById('ob');
+        const od           = document.getElementById('od');
+        const cb           = document.getElementById('cb');
+        const focusBtn     = document.getElementById('focusBtn');
+        const focusHint    = document.getElementById('focusHint');
+        const docTitle     = document.getElementById('docTitle');
+        const docSelect    = document.getElementById('docSelect');
+        const newDocBtn    = document.getElementById('newDoc');
+        const delDocBtn    = document.getElementById('delDoc');
+        const dbTxtBtn     = document.getElementById('dbTxt');
+        const dbMdBtn      = document.getElementById('dbMd');
+        const dbHtmlBtn    = document.getElementById('dbHtml');
+        const lbBtn        = document.getElementById('lb');
+        const themesEl     = document.getElementById('themes');
+        const fontSelect   = document.getElementById('fontSelect');
+        const fontSizeRng  = document.getElementById('fontSizeRange');
+        const fontSizeVal  = document.getElementById('fontSizeVal');
+        const todayWordsEl = document.getElementById('todayWords');
+        const sessionEl    = document.getElementById('sessionInfo');
+        const dailyGoalIn  = document.getElementById('dailyGoal');
+        const goalProgress = document.getElementById('goalProgress');
+        const soundToggle  = document.getElementById('soundToggle');
+        const themeColor   = document.getElementById('themeColor');
 
-        themesEl.addEventListener('click', (e) => {
-            const sw = e.target.closest('.theme-swatch');
-            if (sw) applyTheme(sw.dataset.t);
-        });
+        /* ===== Estado ===== */
+        const state = {
+            docs: [],
+            activeId: null,
+            theme: 'purple',
+            font: "'Times New Roman', Times, serif",
+            fontSize: 18,
+            dailyGoal: 0,
+            sound: false,
+            daily: { date: '', words: 0 },
+            session: { start: Date.now(), words: 0 }
+        };
 
-        d.addEventListener('click', (e) => { if (e.target === d) closeModal(); });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && d.classList.contains('v')) closeModal();
-        });
-        window.addEventListener('resize', updateHeight);
+        let isLoadingText = false;
+        let saveTimer = null;
 
-        // ====== Inicialización ======
-        loadSavedText();
-        applyTheme(localStorage.getItem(K_THEME) || 'purple', /*skipSave=*/true);
-        applyFont(localStorage.getItem(K_FONT) || "'Times New Roman', Times, serif", true);
-        updateHeight();
+        /* ===== Utilidades ===== */
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const todayStr = () => new Date().toISOString().slice(0, 10);
+        const countWords = (text) => {
+            if (!text) return 0;
+            const m = text.match(/\S+/g);
+            return m ? m.length : 0;
+        };
+        const getActiveDoc = () => state.docs.find(d => d.id === state.activeId);
 
-        // ====== Texto ======
-        function loadSavedText() {
-            const saved = localStorage.getItem(K_TEXT);
-            if (saved !== null) t.value = saved;
+        /* ===== Persistencia ===== */
+        function loadState() {
+            try { state.docs = JSON.parse(localStorage.getItem(K_DOCS)) || []; }
+            catch { state.docs = []; }
+            state.activeId   = localStorage.getItem(K_ACTIVE);
+            state.theme      = localStorage.getItem(K_THEME) || 'purple';
+            state.font       = localStorage.getItem(K_FONT)  || "'Times New Roman', Times, serif";
+            state.fontSize   = parseInt(localStorage.getItem(K_FONTSIZE)) || 18;
+            state.dailyGoal  = parseInt(localStorage.getItem(K_GOAL)) || 0;
+            state.sound      = localStorage.getItem(K_SOUND) === '1';
+
+            const today = todayStr();
+            try { state.daily = JSON.parse(localStorage.getItem(K_DAILY)) || { date: today, words: 0 }; }
+            catch { state.daily = { date: today, words: 0 }; }
+            if (state.daily.date !== today) state.daily = { date: today, words: 0 };
+
+            // Migración desde v1
+            if (state.docs.length === 0) {
+                const old = localStorage.getItem(K_OLD);
+                const doc = { id: uid(), title: 'Sin título', content: old || '', updated: Date.now() };
+                state.docs.push(doc);
+                state.activeId = doc.id;
+                if (old) localStorage.removeItem(K_OLD);
+            }
+
+            if (!state.activeId || !state.docs.find(d => d.id === state.activeId)) {
+                state.activeId = state.docs[0].id;
+            }
         }
-        function onInput() { saveText(); updateHeight(); }
-        function saveText() { localStorage.setItem(K_TEXT, t.value); }
 
+        function saveState() {
+            localStorage.setItem(K_DOCS, JSON.stringify(state.docs));
+            localStorage.setItem(K_ACTIVE, state.activeId);
+            localStorage.setItem(K_THEME, state.theme);
+            localStorage.setItem(K_FONT, state.font);
+            localStorage.setItem(K_FONTSIZE, String(state.fontSize));
+            localStorage.setItem(K_GOAL, String(state.dailyGoal));
+            localStorage.setItem(K_SOUND, state.sound ? '1' : '0');
+            localStorage.setItem(K_DAILY, JSON.stringify(state.daily));
+        }
+
+        function saveStateDebounced() {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(saveState, 300);
+        }
+
+        /* ===== Aplicación de ajustes ===== */
+        function applyTheme(name, skipSave) {
+            if (!THEME_COLORS[name]) name = 'purple';
+            state.theme = name;
+            document.documentElement.dataset.theme = name;
+            if (!skipSave) saveState();
+            if (themeColor) themeColor.setAttribute('content', THEME_COLORS[name]);
+            themesEl.querySelectorAll('.theme-swatch').forEach(el => {
+                el.classList.toggle('active', el.dataset.t === name);
+            });
+            requestAnimationFrame(updateHeight);
+        }
+
+        function applyFont(font, skipSave) {
+            state.font = font;
+            document.documentElement.style.setProperty('--font', font);
+            if (!skipSave) saveState();
+            fontSelect.value = font;
+            requestAnimationFrame(updateHeight);
+        }
+
+        function applyFontSize(size, skipSave) {
+            size = Math.max(12, Math.min(32, parseInt(size) || 18));
+            state.fontSize = size;
+            document.documentElement.style.setProperty('--font-size', size + 'px');
+            if (!skipSave) saveState();
+            fontSizeRng.value = size;
+            fontSizeVal.textContent = size;
+            requestAnimationFrame(updateHeight);
+        }
+
+        /* ===== Documentos ===== */
+        function loadActiveDoc() {
+            const doc = getActiveDoc();
+            if (!doc) return;
+            isLoadingText = true;
+            t.value = doc.content;
+            docTitle.value = doc.title === 'Sin título' ? '' : doc.title;
+            isLoadingText = false;
+            updateWordCount();
+            updateHeight();
+        }
+
+        function switchDoc(id) {
+            if (!state.docs.find(d => d.id === id)) return;
+            state.activeId = id;
+            loadActiveDoc();
+            renderDocSelect();
+            saveState();
+        }
+
+        function createDoc() {
+            const doc = { id: uid(), title: 'Sin título', content: '', updated: Date.now() };
+            state.docs.push(doc);
+            state.activeId = doc.id;
+            loadActiveDoc();
+            renderDocSelect();
+            saveState();
+            closeModal();
+            t.focus();
+        }
+
+        function deleteDoc() {
+            if (state.docs.length <= 1) {
+                alert('No puedes eliminar el último documento.');
+                return;
+            }
+            const doc = getActiveDoc();
+            if (!confirm(`¿Eliminar "${doc.title || 'Sin título'}"?`)) return;
+            const idx = state.docs.findIndex(d => d.id === state.activeId);
+            state.docs.splice(idx, 1);
+            state.activeId = state.docs[Math.max(0, idx - 1)].id;
+            loadActiveDoc();
+            renderDocSelect();
+            saveState();
+        }
+
+        function renderDocSelect() {
+            docSelect.innerHTML = '';
+            state.docs.forEach(doc => {
+                const opt = document.createElement('option');
+                opt.value = doc.id;
+                const w = countWords(doc.content);
+                opt.textContent = `${doc.title || 'Sin título'} (${w} ${w === 1 ? 'palabra' : 'palabras'})`;
+                docSelect.appendChild(opt);
+            });
+            docSelect.value = state.activeId;
+        }
+
+        function renameActiveDoc() {
+            const doc = getActiveDoc();
+            if (!doc) return;
+            const v = docTitle.value.trim();
+            doc.title = v || 'Sin título';
+            renderDocSelect();
+            saveState();
+        }
+
+        /* ===== Contador / meta / sesión ===== */
+        function updateWordCount() {
+            const w = countWords(t.value);
+            wcEl.innerHTML = `${w}<span class="wc-unit"> ${w === 1 ? 'palabra' : 'palabras'}</span>`;
+        }
+
+        function updateDailyUI() {
+            todayWordsEl.textContent = state.daily.words;
+            if (state.dailyGoal > 0) {
+                const pct = Math.min(100, (state.daily.words / state.dailyGoal) * 100);
+                goalProgress.style.width = pct + '%';
+            } else {
+                goalProgress.style.width = '0%';
+            }
+        }
+
+        function updateSessionUI() {
+            const mins = Math.floor((Date.now() - state.session.start) / 60000);
+            const w = state.session.words;
+            sessionEl.textContent = `${w} ${w === 1 ? 'palabra' : 'palabras'} · ${mins} min`;
+        }
+
+        /* ===== Altura del textarea ===== */
         function updateHeight() {
             t.style.height = 'auto';
-            const h = Math.max(t.scrollHeight, window.innerHeight - 56);
-            t.style.height = h + 'px';
+            const minH = document.body.classList.contains('focus-mode')
+                ? window.innerHeight
+                : window.innerHeight - 56;
+            t.style.height = Math.max(t.scrollHeight, minH) + 'px';
         }
 
-        // ====== Descargar / Cargar TXT ======
-        function downloadTxt() {
-            const blob = new Blob([t.value], { type: 'text/plain;charset=utf-8' });
-            const url  = URL.createObjectURL(blob);
-            const a    = document.createElement('a');
-            const date = new Date().toISOString().slice(0, 10);
+        /* ===== Sonido de máquina de escribir ===== */
+        let audioCtx = null;
+        function playKeySound() {
+            if (!state.sound) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = 900 + Math.random() * 500;
+                gain.gain.setValueAtTime(0.04, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.025);
+            } catch (e) { /* silencioso */ }
+        }
+
+        /* ===== Input del textarea (núcleo) ===== */
+        function onInput() {
+            if (isLoadingText) return;
+            const doc = getActiveDoc();
+            if (!doc) return;
+
+            const oldW = countWords(doc.content);
+            const newW = countWords(t.value);
+            const delta = newW - oldW;
+
+            doc.content = t.value;
+            doc.updated = Date.now();
+
+            // Solo sumamos palabras nuevas (motivacional, estilo FocusWriter)
+            if (delta > 0) {
+                // Asegura reset diario si cruzamos medianoche
+                const today = todayStr();
+                if (state.daily.date !== today) {
+                    state.daily = { date: today, words: 0 };
+                }
+                state.daily.words += delta;
+                state.session.words += delta;
+            }
+
+            if (state.sound && delta !== 0) playKeySound();
+
+            updateWordCount();
+            updateHeight();
+            saveStateDebounced();
+        }
+
+        /* ===== Modal ===== */
+        function openModal() {
+            renderDocSelect();
+            updateDailyUI();
+            updateSessionUI();
+            dailyGoalIn.value = state.dailyGoal || '';
+            soundToggle.checked = state.sound;
+            od.classList.add('v');
+        }
+        function closeModal() { od.classList.remove('v'); }
+
+        /* ===== Exportar ===== */
+        function downloadFile(content, filename, mime) {
+            const blob = new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
             a.href = url;
-            a.download = `wrinima-${date}.txt`;
+            a.download = filename;
             a.click();
             URL.revokeObjectURL(url);
         }
 
-        function loadTxt() {
-            if (t.value.trim() && !confirm('El texto actual se reemplazará. ¿Continuar?')) return;
+        function safeName() {
+            const doc = getActiveDoc();
+            const base = (doc.title || 'wrinima').replace(/[^\p{L}\p{N}\-_ ]+/gu, '').trim() || 'wrinima';
+            const date = todayStr();
+            return `${base}-${date}`;
+        }
 
+        function downloadTxt() {
+            downloadFile(t.value, safeName() + '.txt', 'text/plain;charset=utf-8');
+        }
+
+        function downloadMd() {
+            const doc = getActiveDoc();
+            const title = doc.title && doc.title !== 'Sin título' ? `# ${doc.title}\n\n` : '';
+            downloadFile(title + t.value, safeName() + '.md', 'text/markdown;charset=utf-8');
+        }
+
+        function downloadHtml() {
+            const doc = getActiveDoc();
+            const title = (doc.title && doc.title !== 'Sin título') ? doc.title : 'Wrinima';
+            const esc = (s) => s.replace(/[&<>]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[c]));
+            const html = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title>
+<style>body{font-family:Georgia,serif;max-width:680px;margin:2rem auto;padding:0 1rem;line-height:1.7;white-space:pre-wrap;}</style>
+</head><body>${esc(t.value)}</body></html>`;
+            downloadFile(html, safeName() + '.html', 'text/html;charset=utf-8');
+        }
+
+        /* ===== Cargar TXT ===== */
+        function loadTxt() {
             const input = document.createElement('input');
             input.type = 'file';
             input.accept = '.txt,text/plain';
@@ -417,59 +829,137 @@
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = (ev) => {
-                    t.value = ev.target.result;
-                    saveText();
-                    updateHeight();
+                    const content = ev.target.result;
+                    const current = getActiveDoc();
+                    const cleanName = file.name.replace(/\.txt$/i, '');
+
+                    if (current && current.content.trim()) {
+                        // Creamos documento nuevo para no perder lo actual
+                        const doc = { id: uid(), title: cleanName, content, updated: Date.now() };
+                        state.docs.push(doc);
+                        state.activeId = doc.id;
+                    } else {
+                        // Reemplazamos el actual (está vacío)
+                        current.content = content;
+                        if (!current.title || current.title === 'Sin título') current.title = cleanName;
+                    }
+
+                    loadActiveDoc();
+                    renderDocSelect();
+                    saveState();
                     closeModal();
+                    t.focus();
                 };
                 reader.readAsText(file);
             };
             input.click();
         }
 
-        // ====== Modal ======
-        function openModal()  { d.classList.add('v'); }
-        function closeModal() { d.classList.remove('v'); }
-
-        // ====== Tema ======
-        function applyTheme(name, skipSave) {
-            if (!THEME_COLORS[name]) name = 'purple';
-            document.documentElement.dataset.theme = name;
-            if (!skipSave) localStorage.setItem(K_THEME, name);
-            if (themeColor) themeColor.setAttribute('content', THEME_COLORS[name]);
-            document.querySelectorAll('.theme-swatch').forEach(el => {
-                el.classList.toggle('active', el.dataset.t === name);
-            });
-            requestAnimationFrame(updateHeight);
-        }
-
-        // ====== Fuente ======
-        function applyFont(font, skipSave) {
-            document.documentElement.style.setProperty('--font', font);
-            if (!skipSave) localStorage.setItem(K_FONT, font);
-            fontSelect.value = font;
-            requestAnimationFrame(updateHeight);
-        }
-
-        // ====== Pantalla completa ======
-        function toggleFullscreen() {
-            const e = document.documentElement;
+        /* ===== Modo enfoque / pantalla completa ===== */
+        function toggleFocus() {
+            closeModal();
             if (!document.fullscreenElement) {
-                (e.requestFullscreen || e.webkitRequestFullscreen ||
-                 e.msRequestFullscreen || e.mozRequestFullScreen || (() => {})).call(e);
+                const req = document.documentElement.requestFullscreen
+                    || document.documentElement.webkitRequestFullscreen
+                    || document.documentElement.msRequestFullscreen;
+                Promise.resolve(req ? req.call(document.documentElement) : null)
+                    .then(() => {
+                        document.body.classList.add('focus-mode');
+                        updateHeight();
+                        focusHint.classList.add('show');
+                        setTimeout(() => focusHint.classList.remove('show'), 3000);
+                    })
+                    .catch(() => {
+                        // Si no hay fullscreen (iOS), solo ocultamos la cabecera
+                        document.body.classList.add('focus-mode');
+                        updateHeight();
+                        focusHint.classList.add('show');
+                        setTimeout(() => focusHint.classList.remove('show'), 3000);
+                    });
             } else {
-                (document.exitFullscreen || document.webkitExitFullscreen ||
-                 document.msExitFullscreen || document.mozCancelFullScreen || (() => {})).call(document);
+                document.exitFullscreen?.();
+                document.body.classList.remove('focus-mode');
+                updateHeight();
             }
         }
-    </script>
 
-    <script>
+        function exitFocus() {
+            if (document.fullscreenElement) document.exitFullscreen?.();
+            document.body.classList.remove('focus-mode');
+            updateHeight();
+        }
+
+        /* ===== Eventos ===== */
+        t.addEventListener('input', onInput);
+        ob.addEventListener('click', openModal);
+        cb.addEventListener('click', closeModal);
+        focusBtn.addEventListener('click', toggleFocus);
+        docTitle.addEventListener('blur', renameActiveDoc);
+        docSelect.addEventListener('change', () => switchDoc(docSelect.value));
+        newDocBtn.addEventListener('click', createDoc);
+        delDocBtn.addEventListener('click', deleteDoc);
+        dbTxtBtn.addEventListener('click', downloadTxt);
+        dbMdBtn.addEventListener('click', downloadMd);
+        dbHtmlBtn.addEventListener('click', downloadHtml);
+        lbBtn.addEventListener('click', loadTxt);
+
+        themesEl.addEventListener('click', (e) => {
+            const sw = e.target.closest('.theme-swatch');
+            if (sw) applyTheme(sw.dataset.t);
+        });
+        fontSelect.addEventListener('change', () => applyFont(fontSelect.value));
+        fontSizeRng.addEventListener('input', () => applyFontSize(fontSizeRng.value));
+        dailyGoalIn.addEventListener('input', () => {
+            state.dailyGoal = Math.max(0, parseInt(dailyGoalIn.value) || 0);
+            updateDailyUI();
+            saveState();
+        });
+        soundToggle.addEventListener('change', () => {
+            state.sound = soundToggle.checked;
+            saveState();
+        });
+
+        od.addEventListener('click', (e) => { if (e.target === od) closeModal(); });
+
+        document.addEventListener('keydown', (e) => {
+            // Esc
+            if (e.key === 'Escape') {
+                if (od.classList.contains('v')) { closeModal(); return; }
+                if (document.body.classList.contains('focus-mode')) { exitFocus(); return; }
+            }
+            // Atajos
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 's') { e.preventDefault(); downloadTxt(); }
+                if (e.shiftKey && (e.key === 'n' || e.key === 'N')) { e.preventDefault(); createDoc(); }
+                if (e.shiftKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); toggleFocus(); }
+            }
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                document.body.classList.remove('focus-mode');
+            }
+            updateHeight();
+        });
+
+        window.addEventListener('resize', updateHeight);
+        window.addEventListener('beforeunload', saveState);
+
+        /* ===== Inicio ===== */
+        loadState();
+        applyTheme(state.theme, true);
+        applyFont(state.font, true);
+        applyFontSize(state.fontSize, true);
+        loadActiveDoc();
+        updateDailyUI();
+        renderDocSelect();
+
+        /* ===== Service Worker ===== */
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', function () {
+            window.addEventListener('load', () => {
                 navigator.serviceWorker.register('service-worker.js')
-                    .then(r => console.log('Service Worker registrado:', r.scope))
-                    .catch(err => console.log('Error SW:', err));
+                    .then(r => console.log('SW registrado:', r.scope))
+                    .catch(err => console.log('SW error:', err));
             });
         }
     </script>
