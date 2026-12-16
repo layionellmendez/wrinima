@@ -362,6 +362,37 @@
             .btns { flex-direction: column; }
             .btn { min-width: 0; }
         }
+
+        /* ===== Scrollbar con tema ===== */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--bg);
+            scrollbar-color: color-mix(in srgb, var(--fg) 30%, transparent) transparent;
+        }
+
+        *::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            background: color-mix(in srgb, var(--fg) 30%, transparent);
+            border-radius: 5px;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: var(--fg);
+            background: color-mix(in srgb, var(--fg) 55%, transparent);
+        }
+
+        *::-webkit-scrollbar-corner {
+            background: transparent;
+        }
     </style>
 </head>
 <body>
